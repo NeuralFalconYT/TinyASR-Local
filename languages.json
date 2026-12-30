@@ -1,0 +1,378 @@
+{
+  "en": [
+    "English",
+    "en-ru-uk"
+  ],
+  "ru": [
+    "Russian",
+    "en-ru-uk"
+  ],
+  "uk": [
+    "Ukrainian",
+    "en-ru-uk"
+  ],
+  "es": [
+    "Spanish",
+    "en-es-it-pt"
+  ],
+  "it": [
+    "Italian",
+    "en-es-it-pt"
+  ],
+  "pt": [
+    "Portuguese",
+    "en-es-it-pt"
+  ],
+  "uz-Latn": [
+    "Uzbek Latin",
+    "uz"
+  ],
+  "uz-Latin-Russian": [
+    "Uzbek Mixed",
+    "uz"
+  ],
+  "uz-Cyrl": [
+    "Uzbek Cyrillic",
+    "uz"
+  ],
+  "fa": [
+    "Persian",
+    "fa"
+  ],
+  "km": [
+    "Khmer",
+    "en-km"
+  ],
+  "ar": [
+    "Arabic",
+    "ar"
+  ],
+  "ar-EG": [
+    "Arabic Egyptian",
+    "ar"
+  ],
+  "ar-Levantine": [
+    "Arabic Levantine",
+    "ar"
+  ],
+  "ar-Gulf": [
+    "Arabic Gulf",
+    "ar"
+  ],
+  "ar-IQ": [
+    "Arabic Iraqi",
+    "ar"
+  ],
+  "ar-MA": [
+    "Arabic Moroccan",
+    "ar"
+  ],
+  "ar-DZ": [
+    "Arabic Algerian",
+    "ar"
+  ],
+  "ar-TN": [
+    "Arabic Tunisian",
+    "ar"
+  ],
+  "ar-LY": [
+    "Arabic Libyan",
+    "ar"
+  ],
+  "ar-SD": [
+    "Arabic Sudanese",
+    "ar"
+  ],
+  "ar-YE": [
+    "Arabic Yemeni",
+    "ar"
+  ],
+  "ar-MR": [
+    "Arabic Mauritanian",
+    "ar"
+  ],
+  "id": [
+    "Indonesian",
+    "id-ms"
+  ],
+  "ms": [
+    "Malay",
+    "id-ms"
+  ],
+  "fr": [
+    "French",
+    "fr-de"
+  ],
+  "de": [
+    "German",
+    "fr-de"
+  ],
+  "zh-Hans": [
+    "Chinese (Simplified)",
+    "zh"
+  ],
+  "zh-Hant": [
+    "Chinese (Traditional)",
+    "zh"
+  ],
+  "tr": [
+    "Turkish",
+    "tr-az"
+  ],
+  "az": [
+    "Azerbaijani",
+    "tr-az"
+  ],
+  "hi": [
+    "Hindi + English",
+    "hi-mr-ur"
+  ],
+  "hi-Deva": [
+    "Hindi (Devanagari)",
+    "hi-mr-ur"
+  ],
+  "mr": [
+    "Marathi",
+    "hi-mr-ur"
+  ],
+  "mr-Deva": [
+    "Marathi (Devanagari)",
+    "hi-mr-ur"
+  ],
+  "ur": [
+    "Urdu",
+    "hi-mr-ur"
+  ],
+  "pl": [
+    "Polish",
+    "pl-cs-sk"
+  ],
+  "cs": [
+    "Czech",
+    "pl-cs-sk"
+  ],
+  "sk": [
+    "Slovak",
+    "pl-cs-sk"
+  ],
+  "bg": [
+    "Bulgarian",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "sr": [
+    "Serbian Cyrillic",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "sr_latn": [
+    "Serbian Latin",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "hr": [
+    "Croatian",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "bs": [
+    "Bosnian",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "sl": [
+    "Slovenian",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "mk": [
+    "Macedonian",
+    "bg-sr-hr-bs-sl-mk"
+  ],
+  "ko": [
+    "Korean",
+    "ko"
+  ],
+  "vi": [
+    "Vietnamese",
+    "vi"
+  ],
+  "nl": [
+    "Dutch",
+    "nl-sv-no-da-is-af"
+  ],
+  "sv": [
+    "Swedish",
+    "nl-sv-no-da-is-af"
+  ],
+  "no-Bokm\u00e5l": [
+    "Norwegian Bokm\u00e5l",
+    "nl-sv-no-da-is-af"
+  ],
+  "no-Nynorsk": [
+    "Norwegian Nynorsk",
+    "nl-sv-no-da-is-af"
+  ],
+  "da": [
+    "Danish",
+    "nl-sv-no-da-is-af"
+  ],
+  "is": [
+    "Icelandic",
+    "nl-sv-no-da-is-af"
+  ],
+  "af": [
+    "Afrikaans",
+    "nl-sv-no-da-is-af"
+  ],
+  "ja": [
+    "Japanese",
+    "ja"
+  ],
+  "ja-Hira": [
+    "Japanese Hiragana",
+    "ja"
+  ],
+  "ja-Kana": [
+    "Japanese Katakana",
+    "ja"
+  ],
+  "he": [
+    "Hebrew",
+    "he"
+  ],
+  "kk": [
+    "Kazakh",
+    "kk-ky"
+  ],
+  "ky": [
+    "Kyrgyz",
+    "kk-ky"
+  ],
+  "th": [
+    "Thai",
+    "th-lo"
+  ],
+  "lo": [
+    "Lao",
+    "th-lo"
+  ],
+  "my": [
+    "Burmese",
+    "my"
+  ],
+  "gu": [
+    "Gujarati",
+    "gu-bn-pa-si-or-as"
+  ],
+  "pa": [
+    "Punjabi",
+    "gu-bn-pa-si-or-as"
+  ],
+  "si": [
+    "Sinhala",
+    "gu-bn-pa-si-or-as"
+  ],
+  "or": [
+    "Odia",
+    "gu-bn-pa-si-or-as"
+  ],
+  "as": [
+    "Assamese",
+    "gu-bn-pa-si-or-as"
+  ],
+  "bn": [
+    "Bengali",
+    "bn"
+  ],
+  "ta": [
+    "Tamil",
+    "ta-te-kn-ml"
+  ],
+  "te": [
+    "Telugu",
+    "ta-te-kn-ml"
+  ],
+  "kn": [
+    "Kannada",
+    "ta-te-kn-ml"
+  ],
+  "ml": [
+    "Malayalam",
+    "ta-te-kn-ml"
+  ],
+  "hu": [
+    "Hungarian",
+    "hu-fi-et"
+  ],
+  "fi": [
+    "Finnish",
+    "hu-fi-et"
+  ],
+  "et": [
+    "Estonian",
+    "hu-fi-et"
+  ],
+  "ro": [
+    "Romanian",
+    "ro-sq"
+  ],
+  "sq": [
+    "Albanian",
+    "ro-sq"
+  ],
+  "el": [
+    "Greek",
+    "el"
+  ],
+  "ka": [
+    "Georgian",
+    "ka-hy"
+  ],
+  "hy": [
+    "Armenian",
+    "ka-hy"
+  ],
+  "yue": [
+    "Cantonese",
+    "yue"
+  ],
+  "lt": [
+    "Lithuanian",
+    "lt-lv"
+  ],
+  "lv": [
+    "Latvian",
+    "lt-lv"
+  ],
+  "ku-Kurmanji": [
+    "Kurdish Kurmanji",
+    "ku"
+  ],
+  "ku-Sorani": [
+    "Kurdish Sorani",
+    "ku"
+  ],
+  "tt": [
+    "Tatar",
+    "tt-ba"
+  ],
+  "ba": [
+    "Bashkir",
+    "tt-ba"
+  ],
+  "mn": [
+    "Mongolian",
+    "mn"
+  ],
+  "tg": [
+    "Tajik",
+    "tg"
+  ],
+  "tk": [
+    "Turkmen",
+    "tk"
+  ],
+  "am": [
+    "Amharic",
+    "am"
+  ],
+  "be": [
+    "Belarusian",
+    "be"
+  ]
+}

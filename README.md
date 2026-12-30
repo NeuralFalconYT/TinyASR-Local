@@ -1,4 +1,5 @@
 # TinyASR Local
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NeuralFalconYT/TinyASR-Local/blob/main/TinyASR_Colab.ipynb)
 
 A standalone CPU-only transcription and subtitle generator with a local Gradio interface. No other application, repository checkout, API key or CUDA setup is required.
 
@@ -21,7 +22,7 @@ ffprobe -version
 python tinyasr_webui.py
 ```
 
-Or double-click `Start.cmd` after installing dependencies. The browser opens at a local 127.0.0.1 address.
+Or double-click `Start.cmd` after installing dependencies. The browser opens at a local network.
 
 ## Use
 

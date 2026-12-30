@@ -401,5 +401,20 @@ def build_ui():
     return demo
 
 
+import click
+
+@click.command()
+@click.option(
+    "--share",
+    is_flag=True,
+    default=False,
+    help="Enable sharing of the interface."
+)
+def run_demo(share):
+    build_ui().queue().launch(
+        share=share,
+        inbrowser=True
+    )
+
 if __name__ == "__main__":
-    build_ui().queue().launch()
+    run_demo()

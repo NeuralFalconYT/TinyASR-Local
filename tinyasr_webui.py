@@ -402,4 +402,4 @@ def build_ui():
 
 
 if __name__ == "__main__":
-    build_ui().queue().launch(server_name="127.0.0.1", inbrowser=True, share=False)
+    build_ui().queue().launch()

@@ -29,3 +29,16 @@ def selection(language):
     code, _ = resolve(language)
     name = next(label for label, value in LANGUAGES.items() if value == code)
     return name, code.split("-")[0].split("_")[0]
+
+
+AUTO = "Auto Detect"
+AUTO_ALIASES = (AUTO, "auto", "Automatic")
+# Scripts cannot be inferred from speech; prefer standard writing variants.
+AUTO_CODES = tuple(code for code in CATALOG if code not in {
+    "hi", "mr", "zh-Hant", "uz-Latin-Russian", "uz-Cyrl", "sr_latn",
+    "no-Nynorsk", "ja-Hira", "ja-Kana",
+} and not code.startswith("ar-"))
+
+
+def label_for(code):
+    return next((name for name, value in LANGUAGES.items() if value == code), code)

@@ -10,9 +10,9 @@ Click **Customize with AI** in the app header, then **Copy AI Prompt** and paste
 ## Requirements
 
 - Python 3.10 or newer
-- Node.js 22 recommended (Node.js and npm installation from nodejs.org)
+- Node.js 22 recommended (system executable; npm packages are not required)
 - FFmpeg and ffprobe on PATH
-- Internet for installing dependencies and downloading a language model the first time. Afterward, cached packs work offline.
+- Internet for installing dependencies and downloading a language model the first time. Afterward, cached packs work offline. Auto Detect downloads a pinned TinyLID model (~3.7 MiB) once; manual selection skips that download.
 
 ## Windows quick start
 
@@ -30,7 +30,7 @@ Or double-click `Start.cmd` after installing dependencies. The browser opens at 
 
 ## Use
 
-1. Select the spoken language, then upload an audio/video or paste a local file path. An audio preview appears only for audio input.
+1. Leave **Auto Detect** selected (default), or choose the spoken language manually, then upload an audio/video or paste a local file path. An audio preview appears only for audio input.
 2. Click **Transcribe**. TinyASR processes the audio once; model download and recognition progress appear in Status.
 3. The original transcript and portable **word timestamps JSON** are saved. Default horizontal, vertical and word-level SRTs are immediately available in Subtitle Lab.
 4. In **Subtitle Lab**, change line limits, character limits, word limits, cue duration or text styles, then click **Apply Formatting**. The app reformats the saved native word timestamps without running recognition again. Each formatting revision has separate download files, and the original transcript is unchanged.
@@ -45,6 +45,8 @@ Horizontal and vertical settings separately control maximum characters per line,
 ```powershell
 python tinyasr_asr.py "video.mp4" --language "Hindi" --horizontal-lines 1 --horizontal-chars 30 --horizontal-words 6 --vertical-lines 1 --vertical-words 3
 ```
+
+Auto Detect uses the bundled WASM TinyLID API and Silero VAD on up to the first 60 seconds of audio (up to 30 seconds of speech). If there is no speech or confidence is below 50%, choose the language manually. It selects one supported spoken language for the whole file, not a language per segment. Scripts are not audible; standard script variants are preferred automatically (e.g. Hindi in Devanagari, Chinese Simplified). The model is cached separately and the selected ASR pack is still downloaded only when needed. No Python ML framework, API key, or npm packages are needed.
 
 FFmpeg streams mono 16 kHz audio into the CPU WebAssembly file decoder. Long recordings are processed in windows; timestamps refer to the original input. Results appear under `outputs/`.
 
@@ -61,4 +63,5 @@ Optional real-media integration test: set `TINYASR_TEST_MEDIA` to an existing au
 - [TinyASR engine](https://github.com/dkaraush/tinyasr) — bundled WASM runtime and language catalog. Upstream changed its license from GPL-3.0 to Apache-2.0 on December 29, 2026. The bundled binary's exact source revision is not verified, so retain the included earlier GPL-3.0 license and exception, and verify corresponding source and licensing before public redistribution. See `licenses/`.
 - [Model packs](https://huggingface.co/TelegramMessenger/TinyASR) — downloaded on demand; check the model distribution terms.
 - [Silero VAD](https://github.com/snakers4/silero-vad) — bundled compressed model, MIT license.
+
 

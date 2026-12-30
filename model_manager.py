@@ -1,5 +1,6 @@
 """Download one language pack on demand. Cache only validated files."""
 import gzip
+import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -17,6 +18,18 @@ CACHE = Path(os.environ.get("TINYASR_CACHE", ROOT / "cache")).expanduser().resol
 SOURCES = ("https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/",
            "https://raw.githubusercontent.com/dkaraush/tinyasr/main/models/")
 LOCK = threading.Lock()
+LID_NAME = "tinylid.bin.gz"
+# Pin the model tested with the bundled WASM; no large Whisper install.
+LID_SHA256 = "3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79"
+LID_SOURCES = (SOURCES[0],
+    "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/")
+
+
+def valid_lid(path):
+    try:
+        return path.stat().st_size < 10_000_000 and hashlib.sha256(path.read_bytes()).hexdigest() == LID_SHA256
+    except OSError:
+        return False
 
 
 def valid(path):
@@ -42,12 +55,20 @@ def status(language):
 
 def ensure(language, notify):
     _, name = resolve(language)
+    return ensure_file(name, notify, valid, SOURCES)
+
+
+def ensure_lid(notify):
+    return ensure_file(LID_NAME, notify, valid_lid, LID_SOURCES)
+
+
+def ensure_file(name, notify, validator, sources):
     target = CACHE / name
     with LOCK:
-        if valid(target):
+        if validator(target):
             return target
         CACHE.mkdir(parents=True, exist_ok=True)
-        for base in SOURCES:
+        for base in sources:
             notify(0, "Downloading " + name)
             with tempfile.TemporaryDirectory(dir=CACHE) as folder:
                 tmp = Path(folder) / name
@@ -60,11 +81,12 @@ def ensure(language, notify):
                                 f.write(chunk)
                                 if f.tell() > 100_000_000:
                                     raise ValueError("Unexpected pack size")
-                                notify(.04, f"Downloaded {f.tell()/1048576:.1f} MiB")
-                    if not valid(tmp):
-                        raise ValueError("Invalid language pack")
+                                notify(.04, f"Downloading {name} | {f.tell()/1048576:.1f} MiB")
+                    if not validator(tmp):
+                        raise ValueError("Invalid or incompatible model file")
                     tmp.replace(target)
                     return target
                 except (requests.RequestException, ValueError) as exc:
                     error = str(exc)
         raise RuntimeError(f"Could not load {name}. {error}")
+

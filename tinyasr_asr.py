@@ -11,11 +11,11 @@ import zipfile
 
 if __package__:
     from . import captions, model_manager
-    from .language_map import ROOT, resolve
+    from .language_map import ROOT, resolve, AUTO, AUTO_ALIASES, AUTO_CODES, label_for
 else:
     import captions
     import model_manager
-    from language_map import ROOT, resolve
+    from language_map import ROOT, resolve, AUTO, AUTO_ALIASES, AUTO_CODES, label_for
 
 
 def duration(path):
@@ -82,11 +82,54 @@ def run_worker(src, code, model, notify):
             return [word for line in f for word in json.loads(line)], seconds
 
 
-def transcribe_native(audio_file, progress=None, *, language="English", stop=None):
+def detection_command(args, notify, message, timeout=180):
+    """Bounded stages with the same cancellation callback as the ASR worker."""
+    with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+        job = subprocess.Popen(args, stdout=stdout, stderr=stderr)
+        started = time.monotonic()
+        try:
+            while job.poll() is None:
+                notify(.04, message)
+                if time.monotonic() - started > timeout:
+                    raise RuntimeError(message + " timed out. Select a language manually.")
+                time.sleep(.2)
+            if job.returncode:
+                stderr.seek(0)
+                raise RuntimeError(stderr.read().decode(errors="replace")[-1000:] or message + " failed")
+            stdout.seek(0)
+            return stdout.read()
+        finally:
+            if job.poll() is None:
+                job.kill()
+            job.wait()
+
+
+def detect_language(src, notify):
+    model = model_manager.ensure_lid(notify)
+    with tempfile.TemporaryDirectory(prefix="tinyasr-lid-") as folder:
+        pcm = Path(folder) / "sample.pcm"
+        detection_command(
+            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(src),
+             "-map", "0:a:0", "-t", "60", "-ac", "1", "-ar", "16000",
+             "-f", "f32le", str(pcm)], notify, "Extracting first 60 seconds for language detection")
+        result = json.loads(detection_command(
+            ["node", str(ROOT / "detect.cjs"), str(model), str(pcm), ",".join(AUTO_CODES)],
+            notify, "Detecting spoken language (TinyLID CPU)"))
+    code, confidence = result.get("code"), result.get("confidence", 0)
+    if not code:
+        raise ValueError("No speech found in the first minute. Select the language manually.")
+    if code not in AUTO_CODES or not isinstance(confidence, (int, float)) or not math.isfinite(confidence) or not .50 <= confidence <= 1:
+        raise ValueError("Language detection uncertain. Select the spoken language manually.")
+    notify(.045, f"Detected language: {label_for(code)} ({confidence:.1%})")
+    return code, confidence
+
+
+def transcribe_native(audio_file, progress=None, *, language=AUTO, stop=None):
     src = Path(audio_file).expanduser().resolve()
     if not src.is_file():
         raise FileNotFoundError(src)
-    code, _ = resolve(language)
+    automatic = language in AUTO_ALIASES
+    code = None if automatic else resolve(language)[0]
 
     def notify(value, message):
         if stop is not None and stop.is_set():
@@ -98,7 +141,10 @@ def transcribe_native(audio_file, progress=None, *, language="English", stop=Non
     for name in ("node", "ffmpeg", "ffprobe"):
         if not shutil.which(name):
             raise RuntimeError(f"Install {name} and add it to PATH")
-    notify(0, "Preparing language pack")
+    confidence = None
+    if automatic:
+        code, confidence = detect_language(src, notify)
+    notify(.045, f"Preparing {label_for(code)} language pack")
     model = model_manager.ensure(code, notify)
     raw, seconds = run_worker(src, code, model, notify)
     words = []
@@ -112,6 +158,7 @@ def transcribe_native(audio_file, progress=None, *, language="English", stop=Non
         words.append(dict(word=text, start=start, end=max(start+.001, end)))
     notify(.94, f"{len(words)} words")
     return dict(source=src.name, language=code, words=words, duration=seconds,
+                language_confidence=confidence,
                 text=" ".join(w["word"] for w in words), response=raw)
 
 
@@ -167,7 +214,7 @@ def export(native, folder, stem, max_words=3, upper=True, strip=True, words_by_c
 
 
 def generate(audio_file, output_dir=None, max_words=3, upper=True, strip=True, *,
-             language="English", progress=None, stop=None, words_by_cue=None,
+             language=AUTO, progress=None, stop=None, words_by_cue=None,
              horizontal_format=None, vertical_format=None):
     native = transcribe_native(audio_file, progress, language=language, stop=stop)
     if not native["words"]:
@@ -192,7 +239,7 @@ def generate(audio_file, output_dir=None, max_words=3, upper=True, strip=True, *
 
 
 def transcribe(audio_file, output_dir=None, max_words=3, upper=True, strip=True, *,
-               language="English", words_by_cue=None, horizontal_format=None, vertical_format=None):
+               language=AUTO, words_by_cue=None, horizontal_format=None, vertical_format=None):
     files, result = generate(audio_file, output_dir, max_words, upper, strip,
                              language=language, words_by_cue=words_by_cue,
                              horizontal_format=horizontal_format, vertical_format=vertical_format)
@@ -203,7 +250,7 @@ def transcribe(audio_file, output_dir=None, max_words=3, upper=True, strip=True,
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("media")
-    parser.add_argument("--language", default="English")
+    parser.add_argument("--language", default=AUTO, help="Auto Detect or a language name/code")
     parser.add_argument("--out", type=Path)
     for prefix, defaults in (("horizontal", captions.HORIZONTAL_DEFAULT), ("vertical", captions.VERTICAL_DEFAULT)):
         parser.add_argument(f"--{prefix}-chars", type=int, default=defaults.max_chars)
@@ -216,3 +263,4 @@ if __name__ == "__main__":
                                         for name in ("chars", "words", "lines", "duration")))
     print(generate(args.media, args.out, language=args.language,
                    horizontal_format=fmt("horizontal"), vertical_format=fmt("vertical"))[0]["zip"])
+

@@ -3,15 +3,16 @@ import os
 from pathlib import Path
 import threading
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 import tempfile
 
 if __package__:
-    from .language_map import LANGUAGES, resolve, ROOT
+    from .language_map import LANGUAGES, resolve, ROOT, AUTO_CODES
     from .captions import srt_time, CaptionFormat, char_count, build_horizontal, build_vertical
     from .tinyasr_asr import generate, transcribe_native, export
 else:
-    from language_map import LANGUAGES, resolve, ROOT
+    from language_map import LANGUAGES, resolve, ROOT, AUTO_CODES
     from captions import srt_time, CaptionFormat, char_count, build_horizontal, build_vertical
     from tinyasr_asr import generate, transcribe_native, export
 
@@ -27,6 +28,28 @@ class TinyTests(unittest.TestCase):
             self.assertEqual(resolve(language), resolve(code))
         with self.assertRaises(ValueError):
             resolve("not-a-language")
+
+    def test_auto_candidates(self):
+        self.assertIn("hi-Deva", AUTO_CODES)
+        self.assertIn("zh-Hans", AUTO_CODES)
+        self.assertNotIn("zh-Hant", AUTO_CODES)
+        for code in AUTO_CODES:
+            self.assertEqual(resolve(code)[0], code)
+
+    def test_auto_selects_pack_and_manual_skips_detector(self):
+        module = transcribe_native.__module__
+        with patch(module + ".shutil.which", return_value="available"), \
+             patch(module + ".detect_language", return_value=("bn", .95)) as detector, \
+             patch(module + ".model_manager.ensure", return_value=ROOT / "model") as ensure, \
+             patch(module + ".run_worker", return_value=([], 10)):
+            result = transcribe_native(ROOT / "languages.json", language="Auto Detect")
+            self.assertEqual(result["language"], "bn")
+            self.assertEqual(result["language_confidence"], .95)
+            self.assertEqual(ensure.call_args.args[0], "bn")
+            detector.reset_mock()
+            result = transcribe_native(ROOT / "languages.json", language="Hindi")
+            detector.assert_not_called()
+            self.assertEqual(result["language"], "hi-Deva")
 
     def test_clean_exports(self):
         words = [dict(word=s, start=i*.5, end=i*.5+.32)
@@ -108,10 +131,12 @@ class TinyTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("TINYASR_TEST_MEDIA"), "Set TINYASR_TEST_MEDIA for real audio")
     def test_real_media(self):
         with tempfile.TemporaryDirectory() as folder:
-            files, data = generate(os.environ["TINYASR_TEST_MEDIA"], folder)
+            files, data = generate(os.environ["TINYASR_TEST_MEDIA"], folder,
+                                   language=os.environ.get("TINYASR_TEST_LANGUAGE", "Auto Detect"))
             self.assertTrue(data["words"])
             self.assertTrue(Path(files["zip"]).is_file())
 
 
 if __name__ == "__main__":
     unittest.main()
+

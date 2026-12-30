@@ -16,12 +16,12 @@ os.environ.setdefault("GRADIO_TEMP_DIR", str(Path(__file__).resolve().parent / "
 import gradio as gr
 
 if __package__:
-    from .language_map import LANGUAGES
+    from .language_map import LANGUAGES, AUTO, label_for
     from .captions import CaptionFormat
     from .tinyasr_asr import transcribe_native
     from .subtitle_lab import new_session, load_snapshot, format_session
 else:
-    from language_map import LANGUAGES
+    from language_map import LANGUAGES, AUTO, label_for
     from captions import CaptionFormat
     from tinyasr_asr import transcribe_native
     from subtitle_lab import new_session, load_snapshot, format_session
@@ -349,7 +349,10 @@ def run(path, upload, language, request: gr.Request):
         yield [display(.96, "Saving original word timestamps"), *([gr.skip()] * (len(first)-1))]
         session = new_session(native)
         result = ready_result(session, "")
-        result[0] = display(1, f"Ready | {len(native['words']):,} words | {native['duration']:.1f}s audio")
+        detected = label_for(native['language'])
+        if native.get('language_confidence') is not None:
+            detected += f" ({native['language_confidence']:.1%})"
+        result[0] = display(1, f"Ready | {detected} | {len(native['words']):,} words | {native['duration']:.1f}s audio")
         yield result
     except Exception as exc:
         print(f"\n{exc}", flush=True)
@@ -442,7 +445,7 @@ def build_ui():
         with gr.Row():
             with gr.Column(scale=1, min_width=320, elem_classes="card"):
                 gr.Markdown("### Input")
-                language = gr.Dropdown(list(LANGUAGES), value="English", label="Input Language",
+                language = gr.Dropdown([AUTO, *LANGUAGES], value=AUTO, label="Input Language",
                                        filterable=True)
                 path = gr.Textbox(label="Local audio or video file path", placeholder=r"G:\media\recording.wav")
                 upload = gr.File(label="Or upload video / audio", type="filepath")
@@ -530,3 +533,4 @@ def run_demo(share):
 
 if __name__ == "__main__":
     run_demo()
+

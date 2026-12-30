@@ -335,7 +335,7 @@ def build_ui():
                 path = gr.Textbox(label="Local audio or video file path", placeholder=r"G:\media\recording.wav")
                 upload = gr.File(label="Or upload video / audio", type="filepath")
                 audio_preview = gr.Audio(label="Audio preview", interactive=False,
-                                         autoplay=True, visible=False, format=None)
+                                         autoplay=False, visible=False, format=None)
                 gr.on(triggers=[path.change, upload.change], fn=preview_audio,
                       inputs=[path, upload], outputs=audio_preview,
                       show_progress="hidden", trigger_mode="always_last", api_name=False)

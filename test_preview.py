@@ -7,7 +7,7 @@ import unittest
 import wave
 from unittest.mock import patch
 
-from tinyasr_webui import build_ui, preview_audio, VIEWS
+from tinyasr_webui import build_ui, preview_audio, VIEWS, AI_AGENT_PROMPT
 
 
 class PreviewTests(unittest.TestCase):
@@ -15,13 +15,27 @@ class PreviewTests(unittest.TestCase):
         ui = build_ui()
         audio = [c for c in ui.config['components'] if c['type'] == 'audio']
         self.assertEqual(len(audio), 1)
-        self.assertTrue(audio[0]['props']['autoplay'])
+        self.assertFalse(audio[0]['props']['autoplay'])  # Existing manual-play behavior
         self.assertFalse(audio[0]['props']['visible'])
         self.assertNotIn('Language pack', str(ui.config))
         self.assertEqual(len(VIEWS), 5)
         self.assertIn("Vertical + Word JSON", str(ui.config))
         self.assertIn("Subtitle Lab", str(ui.config))
         self.assertNotIn("Summary", str(ui.config))
+
+    def test_ai_agent_prompt_contains_all_sources(self):
+        ui = build_ui()
+        header = str(ui.config)
+        self.assertIn("Customize with AI", header)
+        self.assertIn("Copy AI Prompt", header)
+        self.assertIn("ai-agent-dialog", header)
+        for source in (
+            "https://github.com/NeuralFalconYT/TinyASR-Local",
+            "https://github.com/dkaraush/tinyasr",
+            "https://huggingface.co/TelegramMessenger/TinyASR",
+        ):
+            self.assertIn(source, AI_AGENT_PROMPT)
+        self.assertIn("What would you like to build", AI_AGENT_PROMPT)
 
     def test_preview_upload_and_clear(self):
         with tempfile.TemporaryDirectory() as folder:

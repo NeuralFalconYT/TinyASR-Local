@@ -1,5 +1,6 @@
 """Run locally with python tinyasr_webui.py."""
 import os
+from html import escape
 from pathlib import Path
 import threading
 import queue
@@ -25,6 +26,20 @@ else:
     from tinyasr_asr import transcribe_native
     from subtitle_lab import new_session, load_snapshot, format_session
 
+AI_AGENT_PROMPT = """You are my AI coding assistant for TinyASR Local. Help me customize this open-source application for my needs.
+
+Read these sources first:
+- Application: https://github.com/NeuralFalconYT/TinyASR-Local
+- Original TinyASR engine: https://github.com/dkaraush/tinyasr
+- Original model repository: https://huggingface.co/TelegramMessenger/TinyASR
+
+Use the latest default branch of the application. Start with AGENTS.md and README.md, then inspect the actual source files, tests, requirements, and Colab notebook. Understand how Python, Gradio, FFmpeg, Node.js, WASM, language packs, word timestamps and Subtitle Lab work together. Check upstream engine and model documentation for supported behavior, compatibility and license terms; do not assume the bundled WASM matches the current upstream revision.
+
+This app transcribes once and reformats cached word timestamps without running ASR again. Preserve that separation unless I request a redesign. It is a standalone project, not part of any other application. Do not upload private media, transcripts, or local files, and do not modify files until I tell you what I want. If you cannot access a source or edit my workspace, tell me honestly and ask only for the missing access or files.
+
+After reviewing the available project context, give me a brief confirmation and ask: "What would you like to build, modify, fix, or improve in TinyASR Local?"
+"""
+
 HEADER = """
 <div id="hero">
   <h1 class="title">TinyASR Local</h1>
@@ -32,8 +47,64 @@ HEADER = """
   <div class="links">
     <a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener">🤗&nbsp; TelegramMessenger/TinyASR</a>
     <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">TinyASR engine</a>
+    <button type="button" id="ai-agent-open" aria-haspopup="dialog" aria-controls="ai-agent-dialog">✦ Customize with AI</button>
   </div>
+  <dialog id="ai-agent-dialog" aria-labelledby="ai-agent-title">
+    <div class="ai-dialog-heading">
+      <h2 id="ai-agent-title">Make it yours</h2>
+      <button type="button" id="ai-agent-close" aria-label="Close AI prompt">×</button>
+    </div>
+    <p>Copy this prompt into your favorite AI coding assistant to customize TinyASR Local.</p>
+    <div class="ai-sources">
+      <a href="https://github.com/NeuralFalconYT/TinyASR-Local" target="_blank" rel="noopener noreferrer">Application</a>
+      <a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">Original engine</a>
+      <a href="https://huggingface.co/TelegramMessenger/TinyASR" target="_blank" rel="noopener noreferrer">Original models</a>
+    </div>
+    <textarea id="ai-agent-prompt" aria-label="AI onboarding prompt" readonly rows="8">""" + escape(AI_AGENT_PROMPT) + """</textarea>
+    <button type="button" id="ai-agent-copy">Copy AI Prompt</button>
+    <p id="ai-agent-status" role="status" aria-live="polite">No private media or transcript is included.</p>
+  </dialog>
 </div>
+"""
+
+AI_AGENT_JS = """
+() => {
+    // Delegated events also work when Gradio renders the header after page load.
+    if (window.__tinyASRAgentPromptInstalled) return;
+    window.__tinyASRAgentPromptInstalled = true;
+    document.addEventListener("click", async (event) => {
+        const button = event.composedPath().find(node =>
+            node && ["ai-agent-open", "ai-agent-close", "ai-agent-copy"].includes(node.id)
+        );
+        if (!button) return;
+        const hero = button.closest("#hero");
+        if (!hero) return;
+        const dialog = hero.querySelector("#ai-agent-dialog");
+        const status = hero.querySelector("#ai-agent-status");
+        const prompt = hero.querySelector("#ai-agent-prompt");
+        if (button.id === "ai-agent-open") {
+            status.textContent = "No private media or transcript is included.";
+            if (!dialog.open) dialog.showModal();
+        } else if (button.id === "ai-agent-close") {
+            dialog.close();
+        } else {
+            let copied = false;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(prompt.value);
+                    copied = true;
+                }
+            } catch (_) {}
+            if (!copied) {
+                prompt.focus();
+                prompt.select();
+                try { copied = document.execCommand("copy"); } catch (_) {}
+            }
+            status.textContent = copied ? "Copied! Paste into your AI assistant."
+                : "Prompt selected. Press Ctrl+C (or Cmd+C) to copy.";
+        }
+    });
+}
 """
 
 CSS = """
@@ -97,6 +168,47 @@ footer { display: none !important; }
   transition: all .2s ease;
 }
 #hero .links a:hover { border-color: #8b7cf6; background: rgba(139,124,246,.12); transform: translateY(-1px); }
+
+
+#hero .links #ai-agent-open {
+  padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+  color: #e9e3ff; background: rgba(139,124,246,.16);
+  border: 1px solid rgba(139,124,246,.55); cursor: pointer;
+}
+#hero .links #ai-agent-open:hover { background: rgba(139,124,246,.3); }
+#ai-agent-dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  padding: 22px; overflow-y: auto; box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 18px;
+  background: #14141d; color: #ececf1; text-align: left;
+  box-shadow: 0 24px 80px rgba(0,0,0,.65);
+}
+#ai-agent-dialog::backdrop { background: rgba(0,0,0,.72); }
+#ai-agent-dialog .ai-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#ai-agent-dialog h2 { margin:0; font-size:22px; font-weight:700; color:#f0edf9; }
+#ai-agent-dialog p { margin: 10px 0; color: #a7a6ba; font-size:14px; line-height:1.5; }
+#ai-agent-close {
+  border: 1px solid rgba(255,255,255,.12); border-radius:8px; width:32px; height:32px;
+  background: transparent; color:#ddd; font-size:24px; line-height:1; cursor:pointer;
+}
+#ai-agent-dialog .ai-sources { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
+#ai-agent-dialog .ai-sources a {
+  padding:5px 10px; border-radius:8px; border:1px solid rgba(139,124,246,.3);
+  color:#c4b8ff; font-size:12px; text-decoration:none; background:rgba(139,124,246,.08);
+}
+#ai-agent-prompt {
+  display:block; width:100%; box-sizing:border-box; min-height:160px; max-height:38vh;
+  padding:12px; resize:vertical; background:#09090e; color:#e0def0;
+  border:1px solid rgba(255,255,255,.12); border-radius:10px;
+  font: 12px/1.5 Consolas, monospace;
+}
+#ai-agent-copy {
+  margin-top:14px; width:100%; padding:11px; border:0; border-radius:10px;
+  background:#7362e8; color:#fff; font-size:14px; font-weight:600; cursor:pointer;
+}
+#ai-agent-copy:hover { background:#8777f4; }
+#ai-agent-dialog #ai-agent-status { margin:10px 0 0; font-size:12px; }
 
 /* ---------- cards ---------- */
 .card {
@@ -324,7 +436,7 @@ def preview_audio(path, upload):
 
 def build_ui():
     theme = gr.themes.Base(primary_hue="violet", secondary_hue="indigo", neutral_hue="zinc")
-    with gr.Blocks(title="TinyASR Local", theme=theme, css=CSS) as demo:
+    with gr.Blocks(title="TinyASR Local", theme=theme, css=CSS, js=AI_AGENT_JS) as demo:
         session = gr.State(value=None)
         gr.HTML(HEADER)
         with gr.Row():

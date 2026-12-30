@@ -3,6 +3,10 @@
 
 A standalone CPU-only transcription and subtitle generator with a local Gradio interface. No other application, repository checkout, API key or CUDA setup is required.
 
+## Customize with AI
+
+Click **Customize with AI** in the app header, then **Copy AI Prompt** and paste it into your preferred AI coding assistant. It includes this application, the original TinyASR engine, and the original model repository. Your assistant can inspect the project and ask what you want to customize. No audio, transcript, credentials, or local file contents are included in the prompt. See [AGENTS.md](AGENTS.md) for the developer handoff.
+
 ## Requirements
 
 - Python 3.10 or newer

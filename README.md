@@ -1,6 +1,9 @@
 # TinyASR Local
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NeuralFalconYT/TinyASR-Local/blob/main/TinyASR_Colab.ipynb)
 
+
+<img width="822" height="566" alt="app" src="https://github.com/user-attachments/assets/2151e67e-7fdd-467c-8dbf-696036e06d80" />
+
 A standalone CPU-only transcription and subtitle generator with a local Gradio interface. No other application, repository checkout, API key or CUDA setup is required.
 
 ## Customize with AI

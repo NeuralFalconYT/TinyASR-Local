@@ -38,7 +38,7 @@ Horizontal and vertical settings separately control maximum characters per line,
 ## Command line
 
 ```powershell
-python tinyasr_asr.py "movie.mp4" --language "Hindi" --horizontal-lines 1 --horizontal-chars 30 --horizontal-words 6 --vertical-lines 1 --vertical-words 3
+python tinyasr_asr.py "video.mp4" --language "Hindi" --horizontal-lines 1 --horizontal-chars 30 --horizontal-words 6 --vertical-lines 1 --vertical-words 3
 ```
 
 FFmpeg streams mono 16 kHz audio into the CPU WebAssembly file decoder. Long recordings are processed in windows; timestamps refer to the original input. Results appear under `outputs/`.
@@ -57,4 +57,3 @@ Optional real-media integration test: set `TINYASR_TEST_MEDIA` to an existing au
 - [Model packs](https://huggingface.co/TelegramMessenger/TinyASR) — downloaded on demand; check the model distribution terms.
 - [Silero VAD](https://github.com/snakers4/silero-vad) — bundled compressed model, MIT license.
 
-Keep cache and outputs local. Do not commit personal audio, generated transcripts or downloaded models.
